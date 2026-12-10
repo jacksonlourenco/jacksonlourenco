@@ -1,0 +1,32 @@
+{
+  "name": "Jackson André Lourenço",
+  "githubUser": "jacksonlourenco",
+  "area": "Desenvolvedor Júnior · Intelligent Automation",
+  "birthDate": "2001-05-19",
+  "timeZone": "America/Sao_Paulo",
+  "companion": {
+    "name": "Gatinha",
+    "title": "Summon",
+    "image": "assets/images/companion-pet.png"
+  },
+  "currentRoleStart": "2026-06-01",
+  "monthsToNextPromotion": 24,
+  "forms": [
+    { "slug": "genin", "name": "Genin", "image": "assets/images/evolucao/1-genin-referencia.png" },
+    { "slug": "marca-maldicao", "name": "Marca da Maldição", "image": "assets/images/evolucao/2-marca-maldicao-referencia.png" },
+    { "slug": "hebi", "name": "Hebi", "image": "assets/images/evolucao/3-hebi-referencia.png" },
+    { "slug": "akatsuki", "name": "Akatsuki", "image": "assets/images/evolucao/4-akatsuki-referencia.png" },
+    { "slug": "susanoo", "name": "Susanoo", "image": "assets/images/evolucao/5-susanoo-referencia.png" },
+    { "slug": "rinnesharingan", "name": "Rinnesharingan", "image": "assets/images/evolucao/6-rinnesharingan-referencia.png" },
+    { "slug": "shadow-hokage", "name": "Shadow Hokage", "image": "assets/images/evolucao/7-shadow-hokage-referencia.png" }
+  ],
+  "bosses": [
+    { "number": 1, "monster": "Kyodaija", "epithet": "Serpente Gigante", "slug": "kyodaija", "role": "Entrar no mercado de trabalho", "defeated": true, "date": "06/2022", "company": "DiamondBigger" },
+    { "number": 2, "monster": "Kyodaigumo", "epithet": "Aranha Gigante", "slug": "kyodaigumo", "role": "Estágio", "defeated": true, "date": "06/2022", "company": "DiamondBigger" },
+    { "number": 3, "monster": "Manda", "epithet": "Rei das Serpentes", "slug": "manda", "role": "Assistente", "defeated": true, "date": "10/2025", "company": "Capgemini" },
+    { "number": 4, "monster": "Shukaku", "epithet": "Uma Cauda", "slug": "shukaku", "role": "Desenvolvedor Júnior", "defeated": true, "date": "06/2026", "company": "PremierSoft" },
+    { "number": 5, "monster": "Gyūki", "epithet": "Oito Caudas", "slug": "gyuki", "role": "Desenvolvedor Pleno", "defeated": false, "date": "", "company": "" },
+    { "number": 6, "monster": "Kurama", "epithet": "Nove Caudas", "slug": "kurama", "role": "Desenvolvedor Sênior", "defeated": false, "date": "", "company": "" },
+    { "number": 7, "monster": "Jūbi", "epithet": "Dez Caudas", "slug": "jubi", "role": "Tech Lead / Engenheiro", "defeated": false, "date": "", "company": "" }
+  ]
+}

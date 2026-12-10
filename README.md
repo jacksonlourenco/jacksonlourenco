@@ -4,70 +4,51 @@ Desenvolvimento de software e automação. Minha evolução profissional em um c
 
 [Formas do avatar](docs/evolucao-avatar.md) · [Bestiário](docs/bestiario.md) · [Códice de carreira](docs/codice-carreira.md)
 
-## 🎮 Painel do jogador
-
-<!-- PLAYER_AVATAR:START -->
 <p align="center">
-  <a href="docs/evolucao-avatar.md"><img src="assets/images/evolucao/5-susanoo-referencia.png" width="360" alt="Jackson em pixel art: Susanoo" /></a>
+  <a href="docs/evolucao-avatar.md"><img src="assets/status/shinobi-status.svg" width="100%" alt="Shinobi Status: avatar, rank, level, summon, boss atual e caminho de evolução" /></a>
 </p>
-
-**Forma 5 de 7** · Susanoo
-<!-- PLAYER_AVATAR:END -->
-
-<!-- PLAYER_STATUS:START -->
-**Jackson André Lourenço**<br />
-Rank **A** · Desenvolvedor Júnior<br />
-Nível **25** · `████░░░░░░` · 4.631 / 10.000 XP
-<!-- PLAYER_STATUS:END -->
-
-## Próximo boss
-
-<!-- NEXT_BOSS:START -->
-<p align="center">
-  <a href="docs/bestiario.md#gyuki"><img src="assets/images/bestiario/5-gyuki.png" width="420" alt="Gyūki em pixel art" /></a>
-</p>
-
-**[Gyūki](docs/bestiario.md#gyuki)**<br />
-**Marco de carreira** · Desenvolvedor Pleno<br />
-Um colosso taurino com tentáculos de polvo, cercado pela névoa das falésias.
-<!-- NEXT_BOSS:END -->
 
 <details>
 <summary>Atributos</summary>
 
+<!-- ATTRIBUTES:START -->
 ```text
 ATAQUE    [███████░░░] 70
 DEFESA    [██████░░░░] 68
 VIDA      [█████░░░░░] 50
 AGILIDADE [██░░░░░░░░] 27
 ```
-<!-- ATTRIBUTES:START -->
 <!-- ATTRIBUTES:END -->
 
 </details>
 
-## 🐾 Companheiro
+## 📜 Códex
 
-<p align="center">
-  <a href="assets/images/companion-pet.png"><img src="assets/images/companion-pet.png" width="256" alt="Gato cinza de olhos verdes em pixel art" /></a>
-</p>
+Bosses derrotados ao longo da carreira. [Bestiário completo](docs/bestiario.md) · [Códice detalhado](docs/codice-carreira.md)
 
-## Projetos de impacto
+<!-- CODEX:START -->
+| Boss | Nome | Status | Data | Empresa | Cargo exercido |
+|:---:|---|---|---|---|---|
+| <a href="docs/bestiario.md#kyodaija"><img src="assets/images/bestiario/1-kyodaija.png" width="56" alt="Kyodaija" /></a> | **Kyodaija** | ✅ Derrotado | 06/2022 | DiamondBigger | Entrar no mercado de trabalho |
+| <a href="docs/bestiario.md#kyodaigumo"><img src="assets/images/bestiario/2-kyodaigumo.png" width="56" alt="Kyodaigumo" /></a> | **Kyodaigumo** | ✅ Derrotado | 06/2022 | DiamondBigger | Estágio |
+| <a href="docs/bestiario.md#manda"><img src="assets/images/bestiario/3-manda.png" width="56" alt="Manda" /></a> | **Manda** | ✅ Derrotado | 10/2025 | Capgemini | Assistente |
+| <a href="docs/bestiario.md#shukaku"><img src="assets/images/bestiario/4-shukaku.png" width="56" alt="Shukaku" /></a> | **Shukaku** | ✅ Derrotado | 06/2026 | PremierSoft | Desenvolvedor Júnior |
+| <a href="docs/bestiario.md#gyuki"><img src="assets/images/bestiario/5-gyuki.png" width="56" alt="Gyūki" /></a> | **Gyūki** | ⚔️ Em combate | — | — | Desenvolvedor Pleno |
+| <a href="docs/bestiario.md#kurama"><img src="assets/images/bestiario/6-kurama.png" width="56" alt="Kurama" /></a> | Kurama | 🔒 Bloqueado | — | — | Desenvolvedor Sênior |
+| <a href="docs/bestiario.md#jubi"><img src="assets/images/bestiario/7-jubi.png" width="56" alt="Jūbi" /></a> | Jūbi | 🔒 Bloqueado | — | — | Tech Lead / Engenheiro |
+<!-- CODEX:END -->
 
-| Projeto | Rank |
-|---|---|
-| [Classe bancária](https://github.com/jacksonlourenco/BankingClass) | D |
-| [Rank Utopia](https://github.com/jacksonlourenco/Rank_UtopiaSL) | C |
-| [Pitch Entra21](https://github.com/jacksonlourenco/pitch-final-entra21-backend) | S |
+## 🎓 Formação e cursos
 
-## Formação e cursos
+### Graduação
 
-<details>
-<summary>Formação acadêmica e certificados</summary>
+| Curso | Instituição | Período | Situação |
+|---|---|---|---|
+| A preencher | A preencher | AAAA – AAAA | A preencher |
 
-<!-- Adicione graduação, instituição, período e situação aqui. -->
+### Cursos e certificados
 
-| Curso | Link do Certificado |
+| Curso | Certificado |
 |---|---|
 | Algoritmos | A preencher |
 | Back-end | A preencher |
@@ -76,26 +57,13 @@ AGILIDADE [██░░░░░░░░] 27
 | React + CSS | A preencher |
 | PostgreSQL/MongoDB | A preencher |
 
-</details>
+## 🗺️ Projetos de impacto
 
-## 👹 Raid de carreira
-
-[Ver as artes dos bosses](docs/bestiario.md) · [Consultar o histórico de carreira](docs/codice-carreira.md)
-
-<details>
-<summary>Checklist da raid</summary>
-
-<!-- BOSSES:START -->
-- [x] Boss 1: **Kyodaija** / Entrar no mercado de trabalho - 06/2022 - DiamondBigger
-- [x] Boss 2: **Kyodaigumo** / Estágio - 06/2022 - DiamondBigger
-- [x] Boss 3: **Manda** / Assistente - 10/2025 - Capgemini
-- [x] Boss 4: **Shukaku** / Desenvolvedor Júnior - 06/2026 - PremierSoft
-- [ ] Boss 5: **Gyūki** / Desenvolvedor Pleno - MM/AAAA - Empresa
-- [ ] Boss 6: **Kurama** / Desenvolvedor Sênior - MM/AAAA - Empresa
-- [ ] Boss 7: **Jūbi** / Tech Lead / Engenheiro - MM/AAAA - Empresa
-<!-- BOSSES:END -->
-
-</details>
+| Projeto | Rank |
+|---|---|
+| [Classe bancária](https://github.com/jacksonlourenco/BankingClass) | D |
+| [Rank Utopia](https://github.com/jacksonlourenco/Rank_UtopiaSL) | C |
+| [Pitch Entra21](https://github.com/jacksonlourenco/pitch-final-entra21-backend) | S |
 
 ## 💻 Arsenal Técnico
 
