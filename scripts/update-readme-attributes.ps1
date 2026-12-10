@@ -1,9 +1,9 @@
 ﻿Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$readmePath = Join-Path $PSScriptRoot "..\\README.md"
-$readmePath = [System.IO.Path]::GetFullPath($readmePath)
-$readme = Get-Content -Raw -Path $readmePath
+$readmePath = Join-Path (Split-Path -Parent $PSScriptRoot) "README.md"
+$readme = [System.IO.File]::ReadAllText($readmePath)
+$originalReadme = $readme
 
 # ---- Config fixa ----
 $birthDate = Get-Date "2001-05-19"
@@ -13,13 +13,13 @@ $currentCompanyStart = Get-Date "2025-10-01"
 
 # Edite este mapa para alterar cargo/data/empresa de cada boss.
 $bossMap = @(
-    @{ Number = 1; Role = "Entrar no mercado de trabalho"; DateCompany = "06/2022 - DiamondBigger"; Image = "boss-1-entrar-mercado.png" }
-    @{ Number = 2; Role = "Estágio"; DateCompany = "06/2022 - DiamondBigger"; Image = "boss-2-estagio.png" }
-    @{ Number = 3; Role = "Assistente"; DateCompany = "10/2025 - Capgemini"; Image = "boss-3-assistente.png" }
-    @{ Number = 4; Role = "Desenvolvedor Júnior"; DateCompany = "MM/AAAA - Empresa"; Image = "boss-4-junior.png" }
-    @{ Number = 5; Role = "Desenvolvedor Pleno"; DateCompany = "MM/AAAA - Empresa"; Image = "boss-5-pleno.png" }
-    @{ Number = 6; Role = "Desenvolvedor Sênior"; DateCompany = "MM/AAAA - Empresa"; Image = "boss-6-senior.png" }
-    @{ Number = 7; Role = "Tech Lead / Engenheiro"; DateCompany = "MM/AAAA - Empresa"; Image = "boss-7-tech-lead-engenheiro.png" }
+    @{ Number = 1; Role = "Entrar no mercado de trabalho"; DateCompany = "06/2022 - DiamondBigger"; Monster = "Kyodaija"; Slug = "kyodaija" }
+    @{ Number = 2; Role = "Estágio"; DateCompany = "06/2022 - DiamondBigger"; Monster = "Kyodaigumo"; Slug = "kyodaigumo" }
+    @{ Number = 3; Role = "Assistente"; DateCompany = "10/2025 - Capgemini"; Monster = "Manda"; Slug = "manda" }
+    @{ Number = 4; Role = "Desenvolvedor Júnior"; DateCompany = "06/2026 - PremierSoft"; Monster = "Shukaku"; Slug = "shukaku" }
+    @{ Number = 5; Role = "Desenvolvedor Pleno"; DateCompany = "MM/AAAA - Empresa"; Monster = "Gyūki"; Slug = "gyuki" }
+    @{ Number = 6; Role = "Desenvolvedor Sênior"; DateCompany = "MM/AAAA - Empresa"; Monster = "Kurama"; Slug = "kurama" }
+    @{ Number = 7; Role = "Tech Lead / Engenheiro"; DateCompany = "MM/AAAA - Empresa"; Monster = "Jūbi"; Slug = "jubi" }
 )
 
 function Get-CompletedMonths([datetime]$start, [datetime]$end) {
@@ -77,8 +77,47 @@ $rankOrder = @("E", "D", "C", "B", "A", "S", "SS")
 $rankIndex = [Math]::Min($promotionsCompleted, ($rankOrder.Count - 1))
 $rank = $rankOrder[$rankIndex]
 
-$today = Get-Date
+$today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow, 'America/Sao_Paulo').Date
 $age = Get-Age -birth $birthDate -today $today
+$lastBirthday = $birthDate.Date.AddYears($age)
+$nextBirthday = $birthDate.Date.AddYears($age + 1)
+$cycleProgress = ($today - $lastBirthday).Days / ($nextBirthday - $lastBirthday).Days
+$xp = [int][Math]::Floor(10000 * (0.6 * $cycleProgress + 0.4 * $cycleProgress * $cycleProgress))
+$xpText = $xp.ToString('N0', [cultureinfo]'pt-BR')
+$xpLine = 'Nível **{0}** · `{1}` · {2} / 10.000 XP' -f $age, (MakeBar ([Math]::Floor($xp / 100))), $xpText
+$statusPanel = @"
+<!-- PLAYER_STATUS:START -->
+**Jackson André Lourenço**<br />
+Rank **$rank** · $currentRole<br />
+$xpLine
+<!-- PLAYER_STATUS:END -->
+"@
+$readme = [regex]::Replace($readme, '(?s)<!-- PLAYER_STATUS:START -->.*?<!-- PLAYER_STATUS:END -->', $statusPanel)
+
+$nextBoss = $bossMap | Where-Object { !$checkedByBoss[$_.Number] } | Select-Object -First 1
+$encounter = if ($null -eq $nextBoss) {
+    '**Raid completa.** [Consultar o bestiário](docs/bestiario.md).'
+} else {
+    $bestiaryPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs/bestiario.md'
+    $bestiary = [IO.File]::ReadAllText($bestiaryPath)
+    $descriptionPattern = '(?s)<a name="' + [regex]::Escape($nextBoss.Slug) + '"></a>.*?\*\*Marco de carreira\*\*[^\r\n]*\r?\n\r?\n([^\r\n]+)'
+    $description = [regex]::Match($bestiary, $descriptionPattern).Groups[1].Value
+    @"
+<img align="left" src="assets/images/bestiario/$($nextBoss.Number)-$($nextBoss.Slug).png" width="112" alt="$($nextBoss.Monster) em pixel art" />
+
+**[$($nextBoss.Monster)](docs/bestiario.md#$($nextBoss.Slug))**<br />
+**Marco de carreira** · $($nextBoss.Role)<br />
+$description
+
+<br clear="all" />
+"@
+}
+$nextBossBlock = @"
+<!-- NEXT_BOSS:START -->
+$encounter
+<!-- NEXT_BOSS:END -->
+"@
+$readme = [regex]::Replace($readme, '(?s)<!-- NEXT_BOSS:START -->.*?<!-- NEXT_BOSS:END -->', $nextBossBlock)
 $vida = Clamp100 ($age * 2)
 $currentCompanyMonths = Get-CompletedMonths -start $currentCompanyStart -end $today
 $agilidade = Clamp100 ($otherCompanyMonths + $currentCompanyMonths)
@@ -103,13 +142,27 @@ if ($readme -match '║ Cargo:.*?║') {
     $readme = $readme -replace '(?m)(║ Rank:.*?║\r?\n)', ('$1' + $roleLine + "`n")
 }
 
-$readme = [regex]::Replace($readme, 'assets/images/level-\d+\.png', "assets/images/level-$characterLevel.png", 1)
-$readme = [regex]::Replace($readme, '> Nível \d+:.*', "> Nível ${characterLevel}: evolução por boss concluído", 1)
+$forms = @(
+    @{ Slug = 'genin'; Name = 'Genin' }
+    @{ Slug = 'marca-maldicao'; Name = 'Marca da Maldição' }
+    @{ Slug = 'hebi'; Name = 'Hebi' }
+    @{ Slug = 'akatsuki'; Name = 'Akatsuki' }
+    @{ Slug = 'susanoo'; Name = 'Susanoo' }
+    @{ Slug = 'rinnesharingan'; Name = 'Rinnesharingan' }
+    @{ Slug = 'shadow-hokage'; Name = 'Shadow Hokage' }
+)
+$form = $forms[$characterLevel - 1]
+$avatar = @"
+<!-- PLAYER_AVATAR:START -->
+<img align="left" src="assets/images/evolucao/$characterLevel-$($form.Slug)-referencia.png" width="144" alt="Jackson em pixel art: $($form.Name)" />
+<!-- PLAYER_AVATAR:END -->
+"@
+$readme = [regex]::Replace($readme, '(?s)<!-- PLAYER_AVATAR:START -->.*?<!-- PLAYER_AVATAR:END -->', $avatar)
 
 # Regenera bloco de bosses com data/empresa
 $bossLines = foreach ($boss in $bossMap) {
     $checked = if ($checkedByBoss[$boss.Number]) { "x" } else { " " }
-    "- [$checked] Boss $($boss.Number): $($boss.Role) - $($boss.DateCompany)"
+    "- [$checked] Boss $($boss.Number): **$($boss.Monster)** / $($boss.Role) - $($boss.DateCompany)"
 }
 $bossBlock = [string]::Join("`n", @("<!-- BOSSES:START -->") + $bossLines + @("<!-- BOSSES:END -->"))
 $readme = [regex]::Replace($readme, '(?s)<!-- BOSSES:START -->.*?<!-- BOSSES:END -->', $bossBlock, 1)
@@ -123,15 +176,16 @@ foreach ($boss in $bossMap) {
     $statusText = if ($done) { "CONCLUÍDO" } else { "PENDENTE" }
     $statusColor = if ($done) { "ef4444" } else { "475569" }
 
-    $badgeName = "https://img.shields.io/badge/Boss%20$($boss.Number)-$(UrlEncode $boss.Role)-${nameColor}?style=for-the-badge"
+    $badgeName = "https://img.shields.io/badge/Boss%20$($boss.Number)-$(UrlEncode $boss.Monster)-${nameColor}?style=for-the-badge"
     $badgeMeta = "https://img.shields.io/badge/$(UrlEncode $boss.DateCompany)-${metaColor}?style=flat-square"
     $badgeStatus = "https://img.shields.io/badge/$([uri]::EscapeDataString($statusText))-${statusColor}?style=flat-square"
 
     $card = @"
-      <img src="$badgeName" alt="Boss $($boss.Number)" /><br/>
+      <img src="$badgeName" alt="Boss $($boss.Number): $($boss.Monster)" /><br/>
+      <strong>$($boss.Role)</strong><br/>
       <img src="$badgeMeta" alt="Data e empresa" /><br/>
       <img src="$badgeStatus" alt="Status" /><br/>
-      <img src="assets/images/$($boss.Image)" width="170" alt="Boss $($boss.Number) - $($boss.Role)" />
+      <a href="docs/bestiario.md#$($boss.Slug)"><img src="assets/images/bestiario/$($boss.Number)-$($boss.Slug).png" width="170" alt="Ficha de $($boss.Monster)" /></a>
 "@
     $cards += $card.TrimEnd()
 }
@@ -160,12 +214,7 @@ $($cards[5])
     </td>
 "@
 
-$row3 = @"
-      <img src="https://img.shields.io/badge/Boss%207-$(UrlEncode $($bossMap[6].Role))-$(if($checkedByBoss[7]){'ef4444'}else{'334155'})?style=for-the-badge" alt="Boss 7" /><br/>
-      <img src="https://img.shields.io/badge/$(UrlEncode $($bossMap[6].DateCompany))-$(if($checkedByBoss[7]){'ef4444'}else{'64748b'})?style=flat-square" alt="Data e empresa" /><br/>
-      <img src="https://img.shields.io/badge/$([uri]::EscapeDataString($(if($checkedByBoss[7]){'CONCLUÍDO'}else{'PENDENTE'})))-$(if($checkedByBoss[7]){'ef4444'}else{'475569'})?style=flat-square" alt="Status" /><br/>
-      <img src="assets/images/$($bossMap[6].Image)" width="170" alt="Boss 7 - $($bossMap[6].Role)" />
-"@
+$row3 = $cards[6]
 $gallery = @"
 <!-- BOSS_GALLERY:START -->
 <table>
@@ -185,5 +234,7 @@ $row3
 "@
 $readme = [regex]::Replace($readme, '(?s)<!-- BOSS_GALLERY:START -->.*?<!-- BOSS_GALLERY:END -->', $gallery.Trim(), 1)
 
-Set-Content -Path $readmePath -Value $readme -Encoding utf8
+if ($readme -cne $originalReadme) {
+    [System.IO.File]::WriteAllText($readmePath, $readme)
+}
 Write-Host "README atualizado: level=$characterLevel, rank=$rank, cargo=$currentRole, bosses=$promotionsCompleted"
