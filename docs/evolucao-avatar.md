@@ -2,7 +2,7 @@
 
 [Voltar ao README](../README.md)
 
-As sete formas usam os PNGs estáticos originais enviados. Cada forma enfrenta o boss de mesmo número. Derrotar esse boss libera a forma seguinte. Marcações fora de ordem ficam registradas no checklist e só contam para o desbloqueio quando os bosses anteriores forem concluídos. Ao concluir o Boss 7, a raid termina com Shadow Hokage.
+As oito formas usam os PNGs estáticos originais enviados. Cada forma enfrenta o boss de mesmo número. Derrotar esse boss libera a forma seguinte. Vitórias fora de ordem no `data/profile.json` só contam para o desbloqueio quando os bosses anteriores forem concluídos. Ao concluir o Boss 7, a raid termina e libera a forma final, Susanoo Perfeito.
 
 | 1. Genin | 2. Marca da Maldição |
 | :---: | :---: |
@@ -16,6 +16,6 @@ As sete formas usam os PNGs estáticos originais enviados. Cada forma enfrenta o
 | :---: | :---: |
 | <a href="../assets/images/evolucao/5-susanoo-referencia.png"><img src="../assets/images/evolucao/5-susanoo-referencia.png" width="320" alt="Susanoo em pixel art" /></a> | <a href="../assets/images/evolucao/6-rinnesharingan-referencia.png"><img src="../assets/images/evolucao/6-rinnesharingan-referencia.png" width="320" alt="Rinnesharingan em pixel art" /></a> |
 
-| 7. Shadow Hokage |
-| :---: |
-| <a href="../assets/images/evolucao/7-shadow-hokage-referencia.png"><img src="../assets/images/evolucao/7-shadow-hokage-referencia.png" width="320" alt="Shadow Hokage em pixel art" /></a> |
+| 7. Shadow Hokage | 8. Susanoo Perfeito |
+| :---: | :---: |
+| <a href="../assets/images/evolucao/7-shadow-hokage-referencia.png"><img src="../assets/images/evolucao/7-shadow-hokage-referencia.png" width="320" alt="Shadow Hokage em pixel art" /></a> | <a href="../assets/images/evolucao/8-susanoo-perfeito-referencia.png"><img src="../assets/images/evolucao/8-susanoo-perfeito-referencia.png" width="320" alt="Susanoo Perfeito em pixel art" /></a> |

@@ -36,7 +36,8 @@
     { "slug": "akatsuki", "name": "Akatsuki", "image": "assets/images/evolucao/4-akatsuki-referencia.png" },
     { "slug": "susanoo", "name": "Susanoo", "image": "assets/images/evolucao/5-susanoo-referencia.png" },
     { "slug": "rinnesharingan", "name": "Rinnesharingan", "image": "assets/images/evolucao/6-rinnesharingan-referencia.png" },
-    { "slug": "shadow-hokage", "name": "Shadow Hokage", "image": "assets/images/evolucao/7-shadow-hokage-referencia.png" }
+    { "slug": "shadow-hokage", "name": "Shadow Hokage", "image": "assets/images/evolucao/7-shadow-hokage-referencia.png" },
+    { "slug": "susanoo-perfeito", "name": "Susanoo Perfeito", "image": "assets/images/evolucao/8-susanoo-perfeito-referencia.png" }
   ],
   "bosses": [
     { "number": 1, "monster": "Kyodaija", "epithet": "Serpente Gigante", "slug": "kyodaija", "role": "Entrar no mercado de trabalho", "defeated": true, "date": "06/2022", "company": "DiamondBigger" },
