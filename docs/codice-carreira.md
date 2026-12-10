@@ -1,4 +1,4 @@
-# Códice de carreira
+# Codex de carreira
 
 [Voltar ao perfil](../README.md) · [Consultar o bestiário](bestiario.md)
 

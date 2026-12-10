@@ -21,11 +21,6 @@ function Get-Age([datetime]$birth, [datetime]$today) {
     if (($today.Month -lt $birth.Month) -or (($today.Month -eq $birth.Month) -and ($today.Day -lt $birth.Day))) { $age -= 1 }
     return [Math]::Max(0, $age)
 }
-function Clamp100([int]$value) { return [Math]::Min(100, [Math]::Max(0, $value)) }
-function MakeBar([int]$value) {
-    $filled = [Math]::Floor($value / 10)
-    return ("█" * $filled) + ("░" * (10 - $filled))
-}
 function Esc([string]$text) { return [System.Security.SecurityElement]::Escape($text) }
 function Fmt([int]$n) { return $n.ToString('N0', $ptBR) }
 function DataUri([string]$relative) {
@@ -87,7 +82,7 @@ try {
 }
 
 # ---- SVG ----
-$W = 860; $H = 640
+$W = 860
 $c = @{
     bg = "#11121a"; panel = "#1a1b27"; stroke = "#2a2c3d"; text = "#d6d8e3"; muted = "#8a8da3"
     name = "#b794f6"; rank = "#7f9cff"; xp = "#8b5cf6"; track = "#2a2b3c"; hp = "#c2414b"; hpTrack = "#3a232a"
@@ -97,6 +92,18 @@ function Add([string]$s) { [void]$sb.AppendLine($s) }
 
 $avatarUri = DataUri $form.image
 $petUri = DataUri $profile.companion.image
+
+# Layout do arsenal (chips com quebra de linha) — define a altura do card
+$arsenalTop = 566; $chipH = 28; $chipGap = 8
+$chips = @(); $cxPos = 24; $cyPos = $arsenalTop
+foreach ($tool in @($profile.arsenal)) {
+    $chipW = [Math]::Ceiling(32 + $tool.name.Length * 7.0)
+    if ($cxPos + $chipW -gt $W - 24) { $cxPos = 24; $cyPos += $chipH + $chipGap }
+    $chips += @{ x = $cxPos; y = $cyPos; w = $chipW; name = $tool.name; color = $tool.color }
+    $cxPos += $chipW + $chipGap
+}
+$ey = $cyPos + $chipH + 36
+$H = $ey + 92
 
 Add "<svg xmlns=`"http://www.w3.org/2000/svg`" width=`"$W`" height=`"$H`" viewBox=`"0 0 $W $H`" role=`"img`" aria-label=`"Shinobi Status de $(Esc $profile.name)`">"
 Add "<defs>"
@@ -164,18 +171,26 @@ for ($i = 0; $i -lt 3; $i++) {
     Add "<text x=`"$cx`" y=`"$($gy+60)`" class=`"l`" text-anchor=`"middle`">$($cells[$i].l)</text>"
 }
 
-# Bloco 4 — caminho de evolução
-Add "<text x=`"24`" y=`"548`" class=`"l`">EVOLUTION PATH</text>"
+# Bloco 4 — arsenal técnico
+Add "<text x=`"24`" y=`"$($arsenalTop-14)`" class=`"l`">ARSENAL</text>"
+foreach ($chip in $chips) {
+    Add "<rect x=`"$($chip.x)`" y=`"$($chip.y)`" width=`"$($chip.w)`" height=`"$chipH`" rx=`"8`" fill=`"$($c.panel)`" stroke=`"$($c.stroke)`"/>"
+    Add "<circle cx=`"$($chip.x+14)`" cy=`"$($chip.y+$chipH/2)`" r=`"4.5`" fill=`"$($chip.color)`"/>"
+    Add "<text x=`"$($chip.x+26)`" y=`"$($chip.y+18.5)`" font-size=`"12`" font-weight=`"600`" class=`"t`">$(Esc $chip.name)</text>"
+}
+
+# Bloco 5 — caminho de evolução
+Add "<text x=`"24`" y=`"$ey`" class=`"l`">EVOLUTION PATH</text>"
 $step = ($W - 48) / $ranks.Count
 for ($i = 0; $i -lt $ranks.Count; $i++) {
     $cx = 24 + $step * $i + $step / 2; $bx0 = $cx - 20
     if ($i -lt $rankIndex) { $fill = "#2a2142"; $st = "#8b5cf6"; $tf = "#ffffff"; $sw = 1.5 }
     elseif ($i -eq $rankIndex) { $fill = "#3a2a66"; $st = "#c4a7ff"; $tf = "#ffffff"; $sw = 2.5 }
     else { $fill = "#181923"; $st = "#30324a"; $tf = "#4f5269"; $sw = 1 }
-    if ($i -eq $rankIndex) { Add "<rect x=`"$($bx0-4)`" y=`"558`" width=`"48`" height=`"48`" rx=`"12`" fill=`"none`" stroke=`"#8b5cf6`" stroke-opacity=`"0.35`" stroke-width=`"3`"/>" }
-    Add "<rect x=`"$bx0`" y=`"562`" width=`"40`" height=`"40`" rx=`"9`" fill=`"$fill`" stroke=`"$st`" stroke-width=`"$sw`"/>"
-    Add "<text x=`"$cx`" y=`"588`" font-size=`"15`" font-weight=`"700`" fill=`"$tf`" text-anchor=`"middle`">$($ranks[$i])</text>"
-    $iy = 620
+    if ($i -eq $rankIndex) { Add "<rect x=`"$($bx0-4)`" y=`"$($ey+10)`" width=`"48`" height=`"48`" rx=`"12`" fill=`"none`" stroke=`"#8b5cf6`" stroke-opacity=`"0.35`" stroke-width=`"3`"/>" }
+    Add "<rect x=`"$bx0`" y=`"$($ey+14)`" width=`"40`" height=`"40`" rx=`"9`" fill=`"$fill`" stroke=`"$st`" stroke-width=`"$sw`"/>"
+    Add "<text x=`"$cx`" y=`"$($ey+40)`" font-size=`"15`" font-weight=`"700`" fill=`"$tf`" text-anchor=`"middle`">$($ranks[$i])</text>"
+    $iy = $ey + 72
     if ($i -lt $rankIndex) {
         Add "<path d=`"M$($cx-5) $iy l3.5 3.5 l6.5 -7`" fill=`"none`" stroke=`"#6fcf97`" stroke-width=`"2`" stroke-linecap=`"round`" stroke-linejoin=`"round`"/>"
     } elseif ($i -eq $rankIndex) {
@@ -191,7 +206,7 @@ $svg = $sb.ToString()
 $oldSvg = if (Test-Path $svgPath) { [IO.File]::ReadAllText($svgPath, $utf8) } else { "" }
 if ($svg -cne $oldSvg) { [IO.File]::WriteAllText($svgPath, $svg, $utf8) }
 
-# ---- README: Códex ----
+# ---- README: Codex ----
 $rows = foreach ($b in $bosses) {
     $img = "<a href=`"docs/bestiario.md#$($b.slug)`"><img src=`"assets/images/bestiario/$($b.number)-$($b.slug).png`" width=`"56`" alt=`"$($b.monster)`" /></a>"
     if ($b.defeated) {
@@ -208,24 +223,6 @@ $codex = [string]::Join("`n", @(
     "|:---:|---|---|---|---|---|"
 ) + $rows + @("<!-- CODEX:END -->"))
 $readme = [regex]::Replace($readme, '(?s)<!-- CODEX:START -->.*?<!-- CODEX:END -->', $codex.Replace('$', '$$'))
-
-# ---- README: atributos ----
-# Agilidade = 13 meses em outras empresas + meses desde 10/2025.
-$currentCompanyStart = Get-Date "2025-10-01"
-$currentCompanyMonths = (($today.Year - $currentCompanyStart.Year) * 12) + ($today.Month - $currentCompanyStart.Month)
-if ($today.Day -lt $currentCompanyStart.Day) { $currentCompanyMonths -= 1 }
-$currentCompanyMonths = [Math]::Max(0, $currentCompanyMonths)
-$attributes = [string]::Join("`n", @(
-    '<!-- ATTRIBUTES:START -->'
-    '```text'
-    ("ATAQUE    [{0}] {1}" -f (MakeBar (Clamp100 (10 + ($formIndex + 1) * 12))), (Clamp100 (10 + ($formIndex + 1) * 12)))
-    ("DEFESA    [{0}] {1}" -f (MakeBar (Clamp100 (8 + ($formIndex + 1) * 12))), (Clamp100 (8 + ($formIndex + 1) * 12)))
-    ("VIDA      [{0}] {1}" -f (MakeBar (Clamp100 ($age * 2))), (Clamp100 ($age * 2)))
-    ("AGILIDADE [{0}] {1}" -f (MakeBar (Clamp100 (13 + $currentCompanyMonths))), (Clamp100 (13 + $currentCompanyMonths)))
-    '```'
-    '<!-- ATTRIBUTES:END -->'
-))
-$readme = [regex]::Replace($readme, '(?s)<!-- ATTRIBUTES:START -->.*?<!-- ATTRIBUTES:END -->', $attributes.Replace('$', '$$'))
 
 if ($readme -cne $originalReadme) { [IO.File]::WriteAllText($readmePath, $readme, $utf8) }
 Write-Host "Status: level=$age xp=$xp rank=$rank forma=$($form.name) bosses=$slain commits=$($stats.commits) quests=$($stats.quests)"
