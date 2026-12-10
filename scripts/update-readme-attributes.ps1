@@ -64,8 +64,13 @@ foreach ($boss in $bossMap) {
     }
 }
 
-$promotionsCompleted = ($checkedByBoss.Values | Where-Object { $_ }).Count
-$characterLevel = [Math]::Min(7, 1 + $promotionsCompleted)
+# Only consecutive victories unlock the next form.
+$promotionsCompleted = 0
+foreach ($boss in $bossMap) {
+    if (!$checkedByBoss[$boss.Number]) { break }
+    $promotionsCompleted++
+}
+$characterLevel = [Math]::Min($bossMap.Count, 1 + $promotionsCompleted)
 
 if ($promotionsCompleted -eq 0) {
     $currentRole = "Aprendiz"
@@ -94,7 +99,9 @@ $xpLine
 "@
 $readme = [regex]::Replace($readme, '(?s)<!-- PLAYER_STATUS:START -->.*?<!-- PLAYER_STATUS:END -->', $statusPanel)
 
-$nextBoss = $bossMap | Where-Object { !$checkedByBoss[$_.Number] } | Select-Object -First 1
+$nextBoss = if ($promotionsCompleted -lt $bossMap.Count) {
+    $bossMap[$promotionsCompleted]
+}
 $encounter = if ($null -eq $nextBoss) {
     '**Raid completa.** [Consultar o bestiário](docs/bestiario.md).'
 } else {
@@ -103,13 +110,13 @@ $encounter = if ($null -eq $nextBoss) {
     $descriptionPattern = '(?s)<a name="' + [regex]::Escape($nextBoss.Slug) + '"></a>.*?\*\*Marco de carreira\*\*[^\r\n]*\r?\n\r?\n([^\r\n]+)'
     $description = [regex]::Match($bestiary, $descriptionPattern).Groups[1].Value
     @"
-<img align="left" src="assets/images/bestiario/$($nextBoss.Number)-$($nextBoss.Slug).png" width="112" alt="$($nextBoss.Monster) em pixel art" />
+<p align="center">
+  <a href="docs/bestiario.md#$($nextBoss.Slug)"><img src="assets/images/bestiario/$($nextBoss.Number)-$($nextBoss.Slug).png" width="420" alt="$($nextBoss.Monster) em pixel art" /></a>
+</p>
 
 **[$($nextBoss.Monster)](docs/bestiario.md#$($nextBoss.Slug))**<br />
 **Marco de carreira** · $($nextBoss.Role)<br />
 $description
-
-<br clear="all" />
 "@
 }
 $nextBossBlock = @"
@@ -154,7 +161,11 @@ $forms = @(
 $form = $forms[$characterLevel - 1]
 $avatar = @"
 <!-- PLAYER_AVATAR:START -->
-<img align="left" src="assets/images/evolucao/$characterLevel-$($form.Slug)-referencia.png" width="144" alt="Jackson em pixel art: $($form.Name)" />
+<p align="center">
+  <a href="docs/evolucao-avatar.md"><img src="assets/images/evolucao/$characterLevel-$($form.Slug)-referencia.png" width="360" alt="Jackson em pixel art: $($form.Name)" /></a>
+</p>
+
+**Forma $characterLevel de $($forms.Count)** · $($form.Name)
 <!-- PLAYER_AVATAR:END -->
 "@
 $readme = [regex]::Replace($readme, '(?s)<!-- PLAYER_AVATAR:START -->.*?<!-- PLAYER_AVATAR:END -->', $avatar)
@@ -167,72 +178,6 @@ $bossLines = foreach ($boss in $bossMap) {
 $bossBlock = [string]::Join("`n", @("<!-- BOSSES:START -->") + $bossLines + @("<!-- BOSSES:END -->"))
 $readme = [regex]::Replace($readme, '(?s)<!-- BOSSES:START -->.*?<!-- BOSSES:END -->', $bossBlock, 1)
 
-# Regenera galeria dinamica com vermelho quando concluido
-$cards = @()
-foreach ($boss in $bossMap) {
-    $done = $checkedByBoss[$boss.Number]
-    $nameColor = if ($done) { "ef4444" } else { "334155" }
-    $metaColor = if ($done) { "ef4444" } else { "64748b" }
-    $statusText = if ($done) { "CONCLUÍDO" } else { "PENDENTE" }
-    $statusColor = if ($done) { "ef4444" } else { "475569" }
-
-    $badgeName = "https://img.shields.io/badge/Boss%20$($boss.Number)-$(UrlEncode $boss.Monster)-${nameColor}?style=for-the-badge"
-    $badgeMeta = "https://img.shields.io/badge/$(UrlEncode $boss.DateCompany)-${metaColor}?style=flat-square"
-    $badgeStatus = "https://img.shields.io/badge/$([uri]::EscapeDataString($statusText))-${statusColor}?style=flat-square"
-
-    $card = @"
-      <img src="$badgeName" alt="Boss $($boss.Number): $($boss.Monster)" /><br/>
-      <strong>$($boss.Role)</strong><br/>
-      <img src="$badgeMeta" alt="Data e empresa" /><br/>
-      <img src="$badgeStatus" alt="Status" /><br/>
-      <a href="docs/bestiario.md#$($boss.Slug)"><img src="assets/images/bestiario/$($boss.Number)-$($boss.Slug).png" width="170" alt="Ficha de $($boss.Monster)" /></a>
-"@
-    $cards += $card.TrimEnd()
-}
-
-$row1 = @"
-    <td align="center">
-$($cards[0])
-    </td>
-    <td align="center">
-$($cards[1])
-    </td>
-    <td align="center">
-$($cards[2])
-    </td>
-"@
-
-$row2 = @"
-    <td align="center">
-$($cards[3])
-    </td>
-    <td align="center">
-$($cards[4])
-    </td>
-    <td align="center">
-$($cards[5])
-    </td>
-"@
-
-$row3 = $cards[6]
-$gallery = @"
-<!-- BOSS_GALLERY:START -->
-<table>
-  <tr>
-$row1
-  </tr>
-  <tr>
-$row2
-  </tr>
-  <tr>
-    <td align="center" colspan="3">
-$row3
-    </td>
-  </tr>
-</table>
-<!-- BOSS_GALLERY:END -->
-"@
-$readme = [regex]::Replace($readme, '(?s)<!-- BOSS_GALLERY:START -->.*?<!-- BOSS_GALLERY:END -->', $gallery.Trim(), 1)
 
 if ($readme -cne $originalReadme) {
     [System.IO.File]::WriteAllText($readmePath, $readme)

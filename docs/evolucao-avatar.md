@@ -2,12 +2,20 @@
 
 [Voltar ao README](../README.md)
 
-As sete formas usam os PNGs estáticos originais enviados. O painel do perfil seleciona a forma conforme o progresso na raid.
+As sete formas usam os PNGs estáticos originais enviados. Cada forma enfrenta o boss de mesmo número. Derrotar esse boss libera a forma seguinte. Marcações fora de ordem ficam registradas no checklist e só contam para o desbloqueio quando os bosses anteriores forem concluídos. Ao concluir o Boss 7, a raid termina com Shadow Hokage.
 
-| 1. Genin | 2. Marca da Maldição | 3. Hebi | 4. Akatsuki |
-| :---: | :---: | :---: | :---: |
-| <img src="../assets/images/evolucao/1-genin-referencia.png" width="144" alt="Genin em pixel art" /> | <img src="../assets/images/evolucao/2-marca-maldicao-referencia.png" width="144" alt="Marca da Maldição em pixel art" /> | <img src="../assets/images/evolucao/3-hebi-referencia.png" width="144" alt="Hebi em pixel art" /> | <img src="../assets/images/evolucao/4-akatsuki-referencia.png" width="144" alt="Akatsuki em pixel art" /> |
+| 1. Genin | 2. Marca da Maldição |
+| :---: | :---: |
+| <a href="../assets/images/evolucao/1-genin-referencia.png"><img src="../assets/images/evolucao/1-genin-referencia.png" width="320" alt="Genin em pixel art" /></a> | <a href="../assets/images/evolucao/2-marca-maldicao-referencia.png"><img src="../assets/images/evolucao/2-marca-maldicao-referencia.png" width="320" alt="Marca da Maldição em pixel art" /></a> |
 
-| 5. Susanoo | 6. Rinnesharingan | 7. Shadow Hokage |
-| :---: | :---: | :---: |
-| <img src="../assets/images/evolucao/5-susanoo-referencia.png" width="144" alt="Susanoo em pixel art" /> | <img src="../assets/images/evolucao/6-rinnesharingan-referencia.png" width="144" alt="Rinnesharingan em pixel art" /> | <img src="../assets/images/evolucao/7-shadow-hokage-referencia.png" width="144" alt="Shadow Hokage em pixel art" /> |
+| 3. Hebi | 4. Akatsuki |
+| :---: | :---: |
+| <a href="../assets/images/evolucao/3-hebi-referencia.png"><img src="../assets/images/evolucao/3-hebi-referencia.png" width="320" alt="Hebi em pixel art" /></a> | <a href="../assets/images/evolucao/4-akatsuki-referencia.png"><img src="../assets/images/evolucao/4-akatsuki-referencia.png" width="320" alt="Akatsuki em pixel art" /></a> |
+
+| 5. Susanoo | 6. Rinnesharingan |
+| :---: | :---: |
+| <a href="../assets/images/evolucao/5-susanoo-referencia.png"><img src="../assets/images/evolucao/5-susanoo-referencia.png" width="320" alt="Susanoo em pixel art" /></a> | <a href="../assets/images/evolucao/6-rinnesharingan-referencia.png"><img src="../assets/images/evolucao/6-rinnesharingan-referencia.png" width="320" alt="Rinnesharingan em pixel art" /></a> |
+
+| 7. Shadow Hokage |
+| :---: |
+| <a href="../assets/images/evolucao/7-shadow-hokage-referencia.png"><img src="../assets/images/evolucao/7-shadow-hokage-referencia.png" width="320" alt="Shadow Hokage em pixel art" /></a> |
