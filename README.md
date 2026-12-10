@@ -1,9 +1,5 @@
 # Jackson André Lourenço
 
-Desenvolvimento de software e automação. Minha evolução profissional em um códice de RPG.
-
-[Formas do avatar](docs/evolucao-avatar.md) · [Bestiário](docs/bestiario.md) · [Códice de carreira](docs/codice-carreira.md)
-
 <p align="center">
   <a href="docs/evolucao-avatar.md"><img src="assets/status/shinobi-status.svg" width="100%" alt="Shinobi Status: avatar, rank, level, summon, boss atual e caminho de evolução" /></a>
 </p>
