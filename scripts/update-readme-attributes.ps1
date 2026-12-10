@@ -103,7 +103,9 @@ foreach ($tool in @($profile.arsenal)) {
     $cxPos += $chipW + $chipGap
 }
 $ey = $cyPos + $chipH + 36
-$H = $ey + 92
+$codexTop = $ey + 132; $rowH = 64; $rowGap = 8
+$rowsTop = $codexTop + 26
+$H = $rowsTop + $bosses.Count * ($rowH + $rowGap) - $rowGap + 24
 
 Add "<svg xmlns=`"http://www.w3.org/2000/svg`" width=`"$W`" height=`"$H`" viewBox=`"0 0 $W $H`" role=`"img`" aria-label=`"Shinobi Status de $(Esc $profile.name)`">"
 Add "<defs>"
@@ -111,6 +113,7 @@ Add "  <clipPath id=`"av`"><rect x=`"24`" y=`"24`" width=`"168`" height=`"168`" 
 Add "  <clipPath id=`"bs`"><rect x=`"24`" y=`"250`" width=`"168`" height=`"168`" rx=`"12`"/></clipPath>"
 Add "  <linearGradient id=`"avbg`" x1=`"0`" y1=`"0`" x2=`"0`" y2=`"1`"><stop offset=`"0`" stop-color=`"#2b2045`"/><stop offset=`"1`" stop-color=`"#16151f`"/></linearGradient>"
 Add "  <linearGradient id=`"xpg`" x1=`"0`" y1=`"0`" x2=`"1`" y2=`"0`"><stop offset=`"0`" stop-color=`"#7c4ddb`"/><stop offset=`"1`" stop-color=`"#a78bfa`"/></linearGradient>"
+Add "  <filter id=`"gray`"><feColorMatrix type=`"saturate`" values=`"0`"/></filter>"
 Add "</defs>"
 Add "<style>text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif} .l{font-size:12px;fill:$($c.muted);letter-spacing:1px} .t{fill:$($c.text)}</style>"
 Add "<rect x=`"0.5`" y=`"0.5`" width=`"$($W-1)`" height=`"$($H-1)`" rx=`"14`" fill=`"$($c.bg)`" stroke=`"$($c.stroke)`"/>"
@@ -199,6 +202,41 @@ for ($i = 0; $i -lt $ranks.Count; $i++) {
         Add "<rect x=`"$($cx-5)`" y=`"$($iy-2)`" width=`"10`" height=`"8`" rx=`"1.5`" fill=`"#4f5269`"/><path d=`"M$($cx-3) $($iy-2) v-2.5 a3 3 0 0 1 6 0 v2.5`" fill=`"none`" stroke=`"#4f5269`" stroke-width=`"1.6`"/>"
     }
 }
+# Bloco 6 — Codex (histórico de bosses)
+$colDate = 112; $colCompany = 232; $colRole = 452
+Add "<text x=`"24`" y=`"$($codexTop-12)`" class=`"l`">CODEX</text>"
+Add "<text x=`"$colDate`" y=`"$($codexTop+10)`" class=`"l`" font-size=`"11`">DATA</text>"
+Add "<text x=`"$colCompany`" y=`"$($codexTop+10)`" class=`"l`" font-size=`"11`">EMPRESA</text>"
+Add "<text x=`"$colRole`" y=`"$($codexTop+10)`" class=`"l`" font-size=`"11`">CARGO EXERCIDO</text>"
+for ($i = 0; $i -lt $bosses.Count; $i++) {
+    $b = $bosses[$i]
+    $ry = $rowsTop + $i * ($rowH + $rowGap); $mid = $ry + $rowH / 2 + 5
+    $isCurrent = ($null -ne $nextBoss -and $b.number -eq $nextBoss.number)
+    $defeated = ($i -lt $slain)
+    $rowStroke = if ($isCurrent) { "#8b5cf6" } else { $c.stroke }
+    $rowFill = if ($isCurrent) { "#211c33" } else { $c.panel }
+    $op = if ($defeated -or $isCurrent) { "1" } else { "0.4" }
+    $thumb = DataUri ("assets/images/bestiario/thumbs/{0}-{1}.png" -f $b.number, $b.slug)
+    $imgFilter = if ($defeated) { " filter=`"url(#gray)`"" } else { "" }
+    Add "<rect x=`"24`" y=`"$ry`" width=`"$($W-48)`" height=`"$rowH`" rx=`"10`" fill=`"$rowFill`" stroke=`"$rowStroke`"/>"
+    Add "<clipPath id=`"cx$i`"><rect x=`"34`" y=`"$($ry+6)`" width=`"52`" height=`"52`" rx=`"8`"/></clipPath>"
+    Add "<rect x=`"34`" y=`"$($ry+6)`" width=`"52`" height=`"52`" rx=`"8`" fill=`"#14151e`"/>"
+    Add "<g opacity=`"$op`"><image href=`"$thumb`" x=`"34`" y=`"$($ry+6)`" width=`"52`" height=`"52`" clip-path=`"url(#cx$i)`"$imgFilter/></g>"
+    $date = if ($b.date) { $b.date } else { "—" }
+    $company = if ($b.company) { $b.company } else { "—" }
+    $tc = if ($defeated -or $isCurrent) { $c.text } else { "#5a5d75" }
+    Add "<text x=`"$colDate`" y=`"$mid`" font-size=`"14`" fill=`"$tc`">$(Esc $date)</text>"
+    Add "<text x=`"$colCompany`" y=`"$mid`" font-size=`"14`" font-weight=`"600`" fill=`"$(if ($defeated) { '#ffffff' } else { $tc })`">$(Esc $company)</text>"
+    $roleFill = if ($isCurrent) { $c.name } elseif ($defeated) { $c.text } else { $tc }
+    Add "<text x=`"$colRole`" y=`"$mid`" font-size=`"14`" fill=`"$roleFill`">$(Esc $b.role)</text>"
+    if ($isCurrent) {
+        Add "<rect x=`"$($W-140)`" y=`"$($ry+20)`" width=`"104`" height=`"24`" rx=`"12`" fill=`"#3a2a66`" stroke=`"#8b5cf6`"/>"
+        Add "<text x=`"$($W-88)`" y=`"$($ry+36)`" font-size=`"11`" font-weight=`"700`" fill=`"#c4a7ff`" text-anchor=`"middle`" letter-spacing=`"1`">EM COMBATE</text>"
+    } elseif (!$defeated) {
+        $lx = $W - 52; $ly = $ry + 30
+        Add "<rect x=`"$($lx-6)`" y=`"$ly`" width=`"12`" height=`"10`" rx=`"2`" fill=`"#4f5269`"/><path d=`"M$($lx-3.5) $ly v-3 a3.5 3.5 0 0 1 7 0 v3`" fill=`"none`" stroke=`"#4f5269`" stroke-width=`"1.8`"/>"
+    }
+}
 Add "</svg>"
 
 [void][IO.Directory]::CreateDirectory((Split-Path -Parent $svgPath))
@@ -206,23 +244,10 @@ $svg = $sb.ToString()
 $oldSvg = if (Test-Path $svgPath) { [IO.File]::ReadAllText($svgPath, $utf8) } else { "" }
 if ($svg -cne $oldSvg) { [IO.File]::WriteAllText($svgPath, $svg, $utf8) }
 
-# ---- README: Codex ----
-$rows = foreach ($b in $bosses) {
-    $img = "<a href=`"docs/bestiario.md#$($b.slug)`"><img src=`"assets/images/bestiario/$($b.number)-$($b.slug).png`" width=`"56`" alt=`"$($b.monster)`" /></a>"
-    if ($b.defeated) {
-        "| $img | **$($b.monster)** | ✅ Derrotado | $($b.date) | $($b.company) | $($b.role) |"
-    } elseif ($null -ne $nextBoss -and $b.number -eq $nextBoss.number) {
-        "| $img | **$($b.monster)** | ⚔️ Em combate | — | — | $($b.role) |"
-    } else {
-        "| $img | $($b.monster) | 🔒 Bloqueado | — | — | $($b.role) |"
-    }
-}
-$codex = [string]::Join("`n", @(
-    "<!-- CODEX:START -->"
-    "| Boss | Nome | Status | Data | Empresa | Cargo exercido |"
-    "|:---:|---|---|---|---|---|"
-) + $rows + @("<!-- CODEX:END -->"))
-$readme = [regex]::Replace($readme, '(?s)<!-- CODEX:START -->.*?<!-- CODEX:END -->', $codex.Replace('$', '$$'))
+# ---- README: versão do card na URL (evita cache antigo do GitHub) ----
+$sha = [Security.Cryptography.SHA1]::Create()
+$hash = ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($svg))) -replace '-', '').Substring(0, 10).ToLower()
+$readme = [regex]::Replace($readme, 'assets/status/shinobi-status\.svg(\?v=[0-9a-f]+)?', "assets/status/shinobi-status.svg?v=$hash")
 
 if ($readme -cne $originalReadme) { [IO.File]::WriteAllText($readmePath, $readme, $utf8) }
 Write-Host "Status: level=$age xp=$xp rank=$rank forma=$($form.name) bosses=$slain commits=$($stats.commits) quests=$($stats.quests)"
