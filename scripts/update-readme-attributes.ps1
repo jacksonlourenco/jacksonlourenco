@@ -156,8 +156,36 @@ if ($null -ne $nextBoss) {
     Add "<rect x=`"$bx`" y=`"358`" width=`"$([Math]::Max(12, [Math]::Round($bW * $hpRatio)))`" height=`"12`" rx=`"6`" fill=`"$($c.hp)`"/>"
     Add "<text x=`"$bx`" y=`"396`" font-size=`"13`" class=`"t`">$(Fmt $damage) de dano causado · $daysInRole dias como $(Esc $currentRole)</text>"
 } else {
-    Add "<text x=`"24`" y=`"238`" class=`"l`">RAID COMPLETA</text>"
-    Add "<text x=`"212`" y=`"330`" font-size=`"26`" font-weight=`"700`" fill=`"$($c.name)`">Todos os bosses derrotados</text>"
+    # Selo de Raid completa
+    $gold = "#e8b84a"; $goldLight = "#fff1bf"; $lastBoss = $bosses[$bosses.Count - 1]
+    $scx = 108; $scy = 330; $bx = 212; $bEnd = $W - 24; $bW = $bEnd - $bx
+    Add "<defs><radialGradient id=`"seal`" cx=`"0.4`" cy=`"0.35`" r=`"0.75`"><stop offset=`"0`" stop-color=`"#ffe08a`"/><stop offset=`"0.6`" stop-color=`"$gold`"/><stop offset=`"1`" stop-color=`"#9a6b1c`"/></radialGradient></defs>"
+    Add "<text x=`"24`" y=`"238`" class=`"l`">RAID COMPLETA — LENDA</text>"
+    Add "<rect x=`"24`" y=`"250`" width=`"168`" height=`"168`" rx=`"12`" fill=`"#1c1810`" stroke=`"#5c4820`"/>"
+    # fitas
+    Add "<path d=`"M$($scx-30) $($scy+30) l-14 48 l16 -8 l10 14 l12 -42 z`" fill=`"#7c3aed`"/>"
+    Add "<path d=`"M$($scx+30) $($scy+30) l14 48 l-16 -8 l-10 14 l-12 -42 z`" fill=`"#6d28d9`"/>"
+    # medalha com borda serrilhada
+    $teeth = 24; $pts = for ($k = 0; $k -lt $teeth * 2; $k++) {
+        $r = if ($k % 2 -eq 0) { 60 } else { 54 }; $a = [Math]::PI * $k / $teeth - [Math]::PI / 2
+        [string]::Format([cultureinfo]::InvariantCulture, "{0:0.0},{1:0.0}", ($scx + $r * [Math]::Cos($a)), ($scy + $r * [Math]::Sin($a)))
+    }
+    Add "<polygon points=`"$($pts -join ' ')`" fill=`"url(#seal)`" stroke=`"#7a5414`" stroke-width=`"1.5`"/>"
+    Add "<circle cx=`"$scx`" cy=`"$scy`" r=`"44`" fill=`"none`" stroke=`"$goldLight`" stroke-opacity=`"0.7`" stroke-width=`"1.5`" stroke-dasharray=`"3 3`"/>"
+    $star = for ($k = 0; $k -lt 10; $k++) {
+        $r = if ($k % 2 -eq 0) { 24 } else { 10 }; $a = [Math]::PI * $k / 5 - [Math]::PI / 2
+        [string]::Format([cultureinfo]::InvariantCulture, "{0:0.0},{1:0.0}", ($scx + $r * [Math]::Cos($a)), ($scy - 8 + $r * [Math]::Sin($a)))
+    }
+    Add "<polygon points=`"$($star -join ' ')`" fill=`"$goldLight`" stroke=`"#7a5414`" stroke-width=`"1`"/>"
+    Add "<text x=`"$scx`" y=`"$($scy+30)`" font-size=`"13`" font-weight=`"800`" fill=`"#4a3008`" text-anchor=`"middle`">$("{0}/{0}" -f $bosses.Count)</text>"
+    # texto à direita
+    Add "<text x=`"$bx`" y=`"284`" font-size=`"26`" font-weight=`"700`" fill=`"$gold`" letter-spacing=`"1`">RAID COMPLETA</text>"
+    Add "<text x=`"$bx`" y=`"312`" font-size=`"14`" class=`"t`">Todos os <tspan font-weight=`"700`" fill=`"#ffffff`">$($bosses.Count) bosses</tspan> derrotados · forma final <tspan font-weight=`"700`" fill=`"$($c.name)`">$(Esc $form.name)</tspan></text>"
+    Add "<text x=`"$bx`" y=`"348`" class=`"l`">CAREER PROGRESS</text>"
+    Add "<text x=`"$bEnd`" y=`"348`" font-size=`"13`" fill=`"$gold`" text-anchor=`"end`" font-weight=`"600`">100%</text>"
+    Add "<rect x=`"$bx`" y=`"358`" width=`"$bW`" height=`"12`" rx=`"6`" fill=`"$gold`"/>"
+    $lastInfo = @($lastBoss.role, $lastBoss.date, $lastBoss.company) | Where-Object { $_ }
+    Add "<text x=`"$bx`" y=`"396`" font-size=`"13`" class=`"t`">Último boss: $(Esc $lastBoss.monster) · $(Esc ($lastInfo -join ' · '))</text>"
 }
 
 # Bloco 3 — grid de estatísticas
